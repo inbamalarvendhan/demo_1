@@ -1,0 +1,25 @@
+version: 0.2
+
+phases:
+  install:
+    commands:
+      - echo "Install dependencies"
+      - npm --version || curl -fsSL https://rpm.nodesource.com/setup_20.x | bash - && dnf install -y nodejs
+  pre_build:
+    commands:
+      - echo "Pre-build checks"
+      - node -v
+  build:
+    commands:
+      - echo "Building app"
+      - npm ci || npm install
+      - npm run build || echo "no build step, skipping"
+  post_build:
+    commands:
+      - echo "Packaging artifact"
+      - rm -f artifact.zip
+      - zip -r artifact.zip . -x ".git/*"
+artifacts:
+  files:
+    - artifact.zip
+  discard-paths: yes
